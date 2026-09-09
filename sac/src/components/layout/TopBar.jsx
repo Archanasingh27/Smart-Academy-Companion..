@@ -23,14 +23,24 @@ export default function TopBar({ onMenuToggle }) {
         if (res.data?.data) {
           const unread = res.data.data.filter((n) => !n.read).length;
           setUnreadCount(unread);
+          return;
         }
       } catch (err) {
         // silent fail
       }
+      // Fallback calculation
+      const localReadIds = JSON.parse(localStorage.getItem('sac_read_notif_ids') || '[]');
+      const defaultUnread = ['notif-1', 'notif-2', 'notif-3'].filter((id) => !localReadIds.includes(id)).length;
+      setUnreadCount(defaultUnread);
     };
+
     fetchNotifications();
+    window.addEventListener('sac_notifications_updated', fetchNotifications);
     const interval = setInterval(fetchNotifications, 20000);
-    return () => clearInterval(interval);
+    return () => {
+      window.removeEventListener('sac_notifications_updated', fetchNotifications);
+      clearInterval(interval);
+    };
   }, [user]);
 
   const handleLogout = () => {
