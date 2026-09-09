@@ -1,0 +1,9 @@
+export const ROLES = { STUDENT: 'student', FACULTY: 'faculty' };
+export const ASSIGNMENT_TYPES = ['assignment', 'notes', 'quiz'];
+export const ASSIGNMENT_STATUSES = ['pending', 'submitted', 'graded'];
+export const ATTENDANCE_STATUSES = ['present', 'absent'];
+export const DOUBT_STATUSES = ['pending', 'answered'];
+export const DOC_STATUSES = ['verified', 'pending'];
+export const DOC_TYPES = ['Certificate', 'Course Certificate', 'Extra-curricular', 'Project Report', 'Other'];
+export const EVENT_TYPES = ['hackathon', 'guest_lecture', 'workshop', 'cultural', 'placement'];
+export const SUBJECTS = ['Operating Systems', 'DBMS', 'Computer Networks', 'Software Engineering', 'Mathematics III'];
