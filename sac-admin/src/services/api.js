@@ -5,7 +5,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 5000,
+  timeout: 10000,
 });
 
 api.interceptors.request.use(
@@ -24,6 +24,24 @@ api.interceptors.request.use(
     return config;
   },
   (error) => Promise.reject(error)
+);
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      localStorage.removeItem('sac_admin_user');
+      window.dispatchEvent(
+        new CustomEvent('sac_admin_unauthorized', {
+          detail: error.response?.data?.message || 'Session expired. Please log in again.',
+        })
+      );
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = '/login?expired=1';
+      }
+    }
+    return Promise.reject(error);
+  }
 );
 
 export default api;

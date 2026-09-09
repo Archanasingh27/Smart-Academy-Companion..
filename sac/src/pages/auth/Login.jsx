@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Box, Card, CardContent, TextField, Button, Typography, Tab, Tabs, Alert, InputAdornment, IconButton, Chip, Stack,
 } from '@mui/material';
@@ -7,14 +7,22 @@ import { Visibility, VisibilityOff, SmartToy, Security, School, Person, FlashOn 
 import { useAuth } from '../../context/AuthContext';
 
 export default function Login() {
+  const [searchParams] = useSearchParams();
   const [tab, setTab] = useState(0); // 0: Student, 1: Faculty, 2: Admin
   const [email, setEmail] = useState('rahul.sharma@university.edu');
   const [password, setPassword] = useState('student123');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (searchParams.get('expired') === '1') {
+      setInfoMessage('Aapka session expire ho gaya hai ya unauthorized hai. Kripya login karein.');
+    }
+  }, [searchParams]);
 
   const handleTabChange = (_, newValue) => {
     setTab(newValue);
@@ -135,6 +143,12 @@ export default function Login() {
             <Tab icon={<School sx={{ fontSize: 18 }} />} iconPosition="start" label="Faculty" />
             <Tab icon={<Security sx={{ fontSize: 18 }} />} iconPosition="start" label="Admin" />
           </Tabs>
+
+          {infoMessage && (
+            <Alert severity="warning" sx={{ mb: 2.5, borderRadius: 2 }} onClose={() => setInfoMessage('')}>
+              {infoMessage}
+            </Alert>
+          )}
 
           {error && <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>{error}</Alert>}
 

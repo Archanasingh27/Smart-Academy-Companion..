@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../services/api';
 import { adminUsers } from '../data/mockData';
 
@@ -33,6 +33,20 @@ export function AuthProvider({ children }) {
     setUser(fullUser);
     localStorage.setItem('sac_admin_user', JSON.stringify(fullUser));
   };
+
+  const logout = useCallback(() => {
+    setUser(null);
+    localStorage.removeItem('sac_admin_user');
+  }, []);
+
+  // Listen for unauthorized event dispatched by API interceptor
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      logout();
+    };
+    window.addEventListener('sac_admin_unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('sac_admin_unauthorized', handleUnauthorized);
+  }, [logout]);
 
   const login = async (email, password) => {
     setLoading(true);
@@ -70,11 +84,6 @@ export function AuthProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('sac_admin_user');
   };
 
   const updateUser = (updatedFields) => {

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import api from "../services/api";
 import users from "../data/users";
 
@@ -26,6 +26,40 @@ export function AuthProvider({ children }) {
     localStorage.setItem("sac_user", JSON.stringify(fullUser));
   };
 
+  const logout = useCallback(() => {
+    setUser(null);
+    localStorage.removeItem("sac_user");
+  }, []);
+
+  // Handle unauthorized event dispatched by API response interceptor
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      logout();
+    };
+
+    window.addEventListener("sac_auth_unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("sac_auth_unauthorized", handleUnauthorized);
+  }, [logout]);
+
+  // Verify session on mount if real token exists
+  useEffect(() => {
+    const verifySession = async () => {
+      if (user?.token && !user.token.startsWith("mock-token-")) {
+        try {
+          const res = await api.get("/auth/me");
+          if (res.data?.success && res.data?.user) {
+            updateUser(res.data.user);
+          }
+        } catch (err) {
+          if (err.response?.status === 401) {
+            logout();
+          }
+        }
+      }
+    };
+    verifySession();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const login = async (email, password) => {
     setLoading(true);
     try {
@@ -45,7 +79,7 @@ export function AuthProvider({ children }) {
       // Fallback to local demo users
       const demoUser = users.find(
         (u) =>
-          (u.email.toLowerCase() === email.toLowerCase() || u.username.toLowerCase() === email.toLowerCase()) &&
+          (u.email.toLowerCase() === email.toLowerCase() || u.username?.toLowerCase() === email.toLowerCase()) &&
           u.password === password
       );
 
@@ -92,16 +126,13 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("sac_user");
-  };
-
   const updateUser = (updatedFields) => {
-    if (!user) return;
-    const updated = { ...user, ...updatedFields };
-    setUser(updated);
-    localStorage.setItem("sac_user", JSON.stringify(updated));
+    setUser((prev) => {
+      if (!prev) return null;
+      const updated = { ...prev, ...updatedFields };
+      localStorage.setItem("sac_user", JSON.stringify(updated));
+      return updated;
+    });
   };
 
   return (

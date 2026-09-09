@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box, Card, CardContent, TextField, Button, Typography, Alert,
   InputAdornment, IconButton, Chip, Stack,
@@ -11,13 +11,21 @@ import FlashOn from '@mui/icons-material/FlashOn';
 import { useAuth } from '../../context/AuthContext';
 
 export default function AdminLogin() {
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('admin.cs@university.edu');
   const [password, setPassword] = useState('admin123');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (searchParams.get('expired') === '1') {
+      setInfoMessage('Your admin session has expired or is unauthorized. Please sign in again.');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (user) {
@@ -100,6 +108,12 @@ export default function AdminLogin() {
               Academic Companion Departmental Management Portal
             </Typography>
           </Box>
+
+          {infoMessage && (
+            <Alert severity="warning" sx={{ mb: 2.5, borderRadius: 2 }} onClose={() => setInfoMessage('')}>
+              {infoMessage}
+            </Alert>
+          )}
 
           {error && <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>{error}</Alert>}
 
