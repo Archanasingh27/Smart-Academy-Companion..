@@ -12,7 +12,7 @@ import {
   MenuItem,
   Alert,
 } from "@mui/material";
-import { SmartToy, Person, School, Security } from "@mui/icons-material";
+import { SmartToy, Person, School } from "@mui/icons-material";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
 
@@ -79,7 +79,7 @@ export default function Register() {
 
     setLoading(true);
 
-    const role = tab === 0 ? "student" : tab === 1 ? "faculty" : "admin";
+    const role = tab === 0 ? "student" : "faculty";
     const payload = {
       name: formData.name.trim(),
       email: formData.email.trim(),
@@ -167,7 +167,6 @@ export default function Register() {
           >
             <Tab icon={<Person sx={{ fontSize: 18 }} />} iconPosition="start" label="Student" />
             <Tab icon={<School sx={{ fontSize: 18 }} />} iconPosition="start" label="Faculty" />
-            <Tab icon={<Security sx={{ fontSize: 18 }} />} iconPosition="start" label="Admin" />
           </Tabs>
 
           {success && <Alert severity="success" sx={{ mb: 2.5, borderRadius: 2 }}>{success}</Alert>}
@@ -315,7 +314,7 @@ export default function Register() {
               sx={{ mb: 2.5, py: 1.5, borderRadius: 2.5, fontWeight: 700 }}
               disabled={loading}
             >
-              {loading ? "Registering..." : `Create ${tab === 0 ? "Student" : tab === 1 ? "Faculty" : "Admin"} Account`}
+              {loading ? "Registering..." : `Create ${tab === 0 ? "Student" : "Faculty"} Account`}
             </Button>
           </form>
 

@@ -1,28 +1,20 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   Box, Card, CardContent, TextField, Button, Typography, Tab, Tabs, Alert, InputAdornment, IconButton, Chip, Stack,
 } from '@mui/material';
-import { Visibility, VisibilityOff, SmartToy, Security, School, Person, FlashOn } from '@mui/icons-material';
+import { Visibility, VisibilityOff, SmartToy, School, Person, FlashOn } from '@mui/icons-material';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Login() {
-  const [searchParams] = useSearchParams();
-  const [tab, setTab] = useState(0); // 0: Student, 1: Faculty, 2: Admin
+  const [tab, setTab] = useState(0); // 0: Student, 1: Faculty
   const [email, setEmail] = useState('rahul.sharma@university.edu');
   const [password, setPassword] = useState('student123');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const [infoMessage, setInfoMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (searchParams.get('expired') === '1') {
-      setInfoMessage('Aapka session expire ho gaya hai ya unauthorized hai. Kripya login karein.');
-    }
-  }, [searchParams]);
 
   const handleTabChange = (_, newValue) => {
     setTab(newValue);
@@ -30,12 +22,9 @@ export default function Login() {
     if (newValue === 0) {
       setEmail('rahul.sharma@university.edu');
       setPassword('student123');
-    } else if (newValue === 1) {
+    } else {
       setEmail('priya.mehta@university.edu');
       setPassword('faculty123');
-    } else {
-      setEmail('admin.cs@university.edu');
-      setPassword('admin123');
     }
   };
 
@@ -46,8 +35,7 @@ export default function Login() {
     const result = await login(email, password);
     setLoading(false);
     if (result.success) {
-      if (result.role === 'admin') navigate('/admin');
-      else if (result.role === 'faculty') navigate('/faculty');
+      if (result.role === 'faculty') navigate('/faculty');
       else navigate('/student');
     } else {
       setError(result.message);
@@ -62,8 +50,7 @@ export default function Login() {
     const result = await login(demoEmail, demoPassword);
     setLoading(false);
     if (result.success) {
-      if (result.role === 'admin') navigate('/admin');
-      else if (result.role === 'faculty') navigate('/faculty');
+      if (result.role === 'faculty') navigate('/faculty');
       else navigate('/student');
     } else {
       setError(result.message);
@@ -141,14 +128,7 @@ export default function Login() {
           >
             <Tab icon={<Person sx={{ fontSize: 18 }} />} iconPosition="start" label="Student" />
             <Tab icon={<School sx={{ fontSize: 18 }} />} iconPosition="start" label="Faculty" />
-            <Tab icon={<Security sx={{ fontSize: 18 }} />} iconPosition="start" label="Admin" />
           </Tabs>
-
-          {infoMessage && (
-            <Alert severity="warning" sx={{ mb: 2.5, borderRadius: 2 }} onClose={() => setInfoMessage('')}>
-              {infoMessage}
-            </Alert>
-          )}
 
           {error && <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>{error}</Alert>}
 
@@ -172,12 +152,6 @@ export default function Login() {
                 size="small"
                 onClick={() => quickLogin('priya.mehta@university.edu', 'faculty123')}
                 sx={{ bgcolor: '#e0f2fe', color: '#0369a1', fontWeight: 600, cursor: 'pointer', '&:hover': { bgcolor: '#bae6fd' } }}
-              />
-              <Chip
-                label="CS Admin"
-                size="small"
-                onClick={() => quickLogin('admin.cs@university.edu', 'admin123')}
-                sx={{ bgcolor: '#f3e8ff', color: '#7e22ce', fontWeight: 600, cursor: 'pointer', '&:hover': { bgcolor: '#e9d5ff' } }}
               />
             </Stack>
           </Box>
@@ -224,7 +198,7 @@ export default function Login() {
                 boxShadow: '0 4px 14px rgba(99, 102, 241, 0.4)',
               }}
             >
-              {loading ? 'Authenticating...' : `Sign In as ${tab === 0 ? 'Student' : tab === 1 ? 'Faculty' : 'Admin'}`}
+              {loading ? 'Authenticating...' : `Sign In as ${tab === 0 ? 'Student' : 'Faculty'}`}
             </Button>
           </form>
 
