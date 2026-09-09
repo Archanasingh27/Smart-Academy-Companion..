@@ -30,14 +30,20 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem('sac_admin_user');
-      window.dispatchEvent(
-        new CustomEvent('sac_admin_unauthorized', {
-          detail: error.response?.data?.message || 'Session expired. Please log in again.',
-        })
-      );
-      if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login?expired=1';
+      const isAuthEndpoint =
+        error.config?.url?.includes('/auth/login') ||
+        error.config?.url?.includes('/auth/register');
+
+      if (!isAuthEndpoint) {
+        localStorage.removeItem('sac_admin_user');
+        window.dispatchEvent(
+          new CustomEvent('sac_admin_unauthorized', {
+            detail: error.response?.data?.message || 'Session expired. Please log in again.',
+          })
+        );
+        if (!window.location.pathname.includes('/login')) {
+          window.location.href = '/login?expired=1';
+        }
       }
     }
     return Promise.reject(error);

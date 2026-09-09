@@ -29,19 +29,25 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Clear unauthorized or expired user session
-      localStorage.removeItem('sac_user');
-      window.dispatchEvent(
-        new CustomEvent('sac_auth_unauthorized', {
-          detail: error.response?.data?.message || 'Session expired or unauthorized. Please log in again.',
-        })
-      );
-      if (
-        !window.location.pathname.includes('/login') &&
-        !window.location.pathname.includes('/register') &&
-        !window.location.pathname.includes('/forgot-password')
-      ) {
-        window.location.href = '/login?expired=1';
+      const isAuthEndpoint =
+        error.config?.url?.includes('/auth/login') ||
+        error.config?.url?.includes('/auth/register');
+
+      // Only handle session expiration for authenticated protected requests
+      if (!isAuthEndpoint) {
+        localStorage.removeItem('sac_user');
+        window.dispatchEvent(
+          new CustomEvent('sac_auth_unauthorized', {
+            detail: error.response?.data?.message || 'Session expired. Please log in again.',
+          })
+        );
+        if (
+          !window.location.pathname.includes('/login') &&
+          !window.location.pathname.includes('/register') &&
+          !window.location.pathname.includes('/forgot-password')
+        ) {
+          window.location.href = '/login?expired=1';
+        }
       }
     }
     return Promise.reject(error);

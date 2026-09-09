@@ -11,9 +11,10 @@ export const protect = asyncHandler(async (req, res, next) => {
   }
   if (!token) throw new ApiError(401, 'Not authenticated');
 
+  const JWT_SECRET = process.env.JWT_SECRET || 'sac_default_jwt_secret_key_change_in_prod';
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
+    decoded = jwt.verify(token, JWT_SECRET);
   } catch (err) {
     throw new ApiError(401, 'Invalid or expired token');
   }

@@ -2,8 +2,11 @@ import jwt from 'jsonwebtoken';
 import { userRepository } from '../repositories/userRepository.js';
 import { ApiError } from '../utils/ApiError.js';
 
+const JWT_SECRET = process.env.JWT_SECRET || 'sac_default_jwt_secret_key_change_in_prod';
+const JWT_EXPIRES = process.env.JWT_EXPIRES_IN || process.env.JWT_EXPIRE || '7d';
+
 const signToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN });
+  jwt.sign({ id }, JWT_SECRET, { expiresIn: JWT_EXPIRES });
 
 export const authService = {
   async register(data) {
